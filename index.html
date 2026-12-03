@@ -93,12 +93,111 @@
     scene.fog = new THREE.FogExp2(0x050a14, 0.032);
 
     const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
+    const renderer = new THREE.WebGLRenderer
+pkg install git -y
+mkdir -p ~/lab-scifi-3d
+cd ~/lab-scifi-3d
+cat << 'EOF' > index.html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>SECTOR-09: 3D Lab Sci-Fi Survival</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body { overflow: hidden; background: #04070d; font-family: 'Segoe UI', sans-serif; color: #e2f1ff; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 10;
+    }
+    .panel {
+      background: rgba(8, 18, 32, 0.78);
+      border: 1px solid #1e90ff66;
+      padding: 10px 14px; border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0, 170, 255, 0.2);
+      font-size: 14px;
+    }
+    #crosshair {
+      position: fixed; top: 50%; left: 50%;
+      width: 10px; height: 10px; margin: -5px 0 0 -5px;
+      border: 2px solid #00f0ff; border-radius: 50%;
+      pointer-events: none; z-index: 10;
+    }
+    #controls {
+      position: fixed; bottom: 22px; left: 20px; right: 20px;
+      display: flex; justify-content: space-between; align-items: flex-end;
+      z-index: 10; pointer-events: none;
+    }
+    .dpad {
+      display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px);
+      gap: 6px; pointer-events: auto;
+    }
+    .btn {
+      background: rgba(15, 35, 60, 0.72);
+      border: 1px solid #38bdf8; color: #e0f2fe;
+      border-radius: 12px; font-size: 18px; font-weight: bold;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: manipulation;
+    }
+    .btn:active { background: #0284c7; transform: scale(0.95); }
+    .cam-pad { display: flex; gap: 10px; pointer-events: auto; }
+    .cam-btn { width: 64px; height: 64px; border-radius: 50%; }
+    #overlay {
+      position: fixed; inset: 0; background: rgba(2, 6, 14, 0.92);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; z-index: 20;
+    }
+    #overlay h1 { color: #38bdf8; font-size: 28px; margin-bottom: 10px; letter-spacing: 2px; }
+    #overlay p { max-width: 440px; line-height: 1.5; color: #cbd5e1; margin-bottom: 20px; font-size: 14px; }
+    #startBtn {
+      background: #0284c7; color: white; border: none; padding: 14px 28px;
+      font-size: 16px; font-weight: bold; border-radius: 10px; cursor: pointer;
+      box-shadow: 0 0 20px rgba(2, 132, 199, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <div id="hud">
+    <div class="panel">CORE DATA: <b id="score">0</b> / 5</div>
+    <div class="panel">HP: <b id="hp">100</b>%</div>
+  </div>
+  <div id="crosshair"></div>
+
+  <div id="controls">
+    <div class="dpad">
+      <div></div><div class="btn" data-key="w">▲</div><div></div>
+      <div class="btn" data-key="a">◀</div><div class="btn" data-key="s">▼</div><div class="btn" data-key="d">▶</div>
+      <div></div><div></div><div></div>
+    </div>
+    <div class="cam-pad">
+      <div class="btn cam-btn" data-key="left">↺</div>
+      <div class="btn cam-btn" data-key="right">↻</div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1>SECTOR-09: LAB SURVIVAL</h1>
+    <p id="statusText">
+      Reaktor laboratorium mengalami kebocoran. Kumpulkan <b>5 Core Data Energi</b> berwarna biru menyala sambil menghindari <b>Drone Keamanan</b> merah yang berpatroli!
+    </p>
+    <button id="startBtn">MULAI MISI</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050a14);
+    scene.fog = new THREE.FogExp2(0x050a14, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 100);
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     document.body.appendChild(renderer.domElement);
 
-    // Pencahayaan Lab Sci-Fi
     const ambientLight = new THREE.AmbientLight(0x3b82f6, 0.7);
     scene.add(ambientLight);
 
@@ -106,7 +205,6 @@
     dirLight.position.set(10, 20, 10);
     scene.add(dirLight);
 
-    // Lantai & Langit-langit Lab
     const floorGeo = new THREE.PlaneGeometry(60, 60);
     const floorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4, metalness: 0.6 });
     const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -122,7 +220,6 @@
     ceiling.position.y = 6;
     scene.add(ceiling);
 
-    // Dinding Pembatas & Pilar Lab
     const wallMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.3 });
     const neonMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
 
@@ -145,7 +242,6 @@
     ];
     pillars.forEach(([px, pz]) => createWall(px, pz, 2.5, 2.5));
 
-    // Core Data (Target yang dikumpulkan)
     const cores = [];
     const coreCoords = [[-22, -22], [22, -22], [-22, 22], [22, 22], [0, -24]];
     const coreGeo = new THREE.OctahedronGeometry(0.65);
@@ -164,7 +260,6 @@
       });
     }
 
-    // Drone Keamanan (Musuh Patroli)
     const drones = [];
     const droneGeo = new THREE.SphereGeometry(0.85, 16, 16);
     const droneMat = new THREE.MeshStandardMaterial({
@@ -190,7 +285,6 @@
       });
     }
 
-    // Status Pemain & Kontrol
     let playing = false;
     let score = 0;
     let hp = 100;
@@ -263,14 +357,12 @@
         if (keys.a) playerPos.addScaledVector(right, -speed);
         if (keys.d) playerPos.addScaledVector(right, speed);
 
-        // Batas Ruangan
         playerPos.x = Math.max(-28, Math.min(28, playerPos.x));
         playerPos.z = Math.max(-28, Math.min(28, playerPos.z));
 
         camera.position.copy(playerPos);
         camera.rotation.y = yaw;
 
-        // Animasi & Deteksi Core
         for (let i = cores.length - 1; i >= 0; i--) {
           const c = cores[i];
           c.rotation.y += 0.03;
@@ -284,7 +376,6 @@
           }
         }
 
-        // Patroli Drone & Deteksi Tabrakan
         drones.forEach(d => {
           d.mesh.position[d.axis] += d.speed;
           if (Math.abs(d.mesh.position[d.axis]) > d.range) d.speed *= -1;
